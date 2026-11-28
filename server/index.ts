@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Health, Place, RouteRequest, RouteResponse } from '../shared/types';
 import { getStats, listHistory, saveRequest, setChosen } from './db';
-import { googleEnabled } from './google';
-import { isInMallorca, PLACES } from './places';
-import { computeAlternatives } from './routing';
-import { resolveDeparture } from './time';
-import { parseLocalTime } from './traffic';
+import { isInMallorca, PLACES } from '../core/places';
+import { computeAlternatives } from '../core/routing';
+import { resolveDeparture } from '../core/time';
+import { parseLocalTime } from '../core/traffic';
 
+const GOOGLE_KEY = process.env.GOOGLE_SERVER_KEY || undefined;
 const app = express();
 app.use(express.json({ limit: '100kb' }));
 
@@ -18,7 +18,7 @@ function isPlace(p: unknown): p is Place {
   return !!x && typeof x.name === 'string' && Number.isFinite(x.lat) && Number.isFinite(x.lon);
 }
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, traffic: googleEnabled() ? 'google' : 'simulated' } satisfies Health));
+app.get('/api/health', (_req, res) => res.json({ ok: true, traffic: GOOGLE_KEY ? 'google' : 'simulated' } satisfies Health));
 app.get('/api/places', (_req, res) => res.json(PLACES));
 
 app.post('/api/route', async (req, res) => {
@@ -35,7 +35,7 @@ app.post('/api/route', async (req, res) => {
 
   const departure = resolveDeparture(body.departure);
   const t = parseLocalTime(departure.localIso)!;
-  const alternatives = await computeAlternatives(body.origin, body.destination, t, departure.utc);
+  const alternatives = await computeAlternatives(body.origin, body.destination, t, departure.utc, GOOGLE_KEY);
   const requestId = saveRequest({
     departure: t.iso,
     hour: t.hour,
@@ -75,4 +75,4 @@ if (fs.existsSync(clientDir)) {
 }
 
 const PORT = Number(process.env.PORT) || 3001;
-app.listen(PORT, () => console.log(`API lista en http://localhost:${PORT} · tráfico: ${googleEnabled() ? 'Google Routes' : 'simulado'}`));
+app.listen(PORT, () => console.log(`API lista en http://localhost:${PORT} · tráfico: ${GOOGLE_KEY ? 'Google Routes' : 'simulado'}`));

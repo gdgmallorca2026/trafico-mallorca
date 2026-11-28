@@ -36,6 +36,22 @@ docker run -p 3001:3001 -e GOOGLE_SERVER_KEY=... -v ruta-data:/data ruta-mallorc
 
 Otras variables: `PORT` (3001), `DB_PATH` (`data/app.db`), `OSRM_URL`.
 
+### Demo en GitHub Pages (sin backend)
+
+**https://gdgmallorca2026.github.io/trafico-mallorca/** se publica automáticamente con cada push a `main` (`.github/workflows/pages.yml`).
+
+Es una compilación estática (`VITE_STANDALONE=true`): la ruta se calcula en el navegador con el mismo código de `core/` y el historial se guarda en el `localStorage` de cada visitante, con 80 consultas de ejemplo al entrar por primera vez. Para que use tráfico real, la clave de navegador necesita:
+
+- **Restricción de API**: añadir **Routes API** a Maps JavaScript API y Places API (New).
+- **Referentes HTTP**: añadir `https://gdgmallorca2026.github.io/*`.
+- Estar guardada como secreto `VITE_GOOGLE_MAPS_KEY` del repositorio.
+
+Sin eso, la demo funciona igual con OSRM y el simulador, y lo indica con "Tráfico simulado".
+
+```bash
+VITE_STANDALONE=true VITE_BASE=/trafico-mallorca/ npm run build   # probar la versión de Pages en local
+```
+
 Despliegue recomendado: **Railway / Fly.io / Render** con el `Dockerfile` y un **volumen montado en `/data`** (SQLite necesita disco persistente; Vercel/Netlify serverless no sirven para esto).
 
 ## 1. Arquitectura

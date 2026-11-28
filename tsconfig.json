@@ -13,5 +13,5 @@
     "noEmit": true,
     "types": ["node", "vite/client", "google.maps"]
   },
-  "include": ["client/src", "server", "shared", "vite.config.ts"]
+  "include": ["client/src", "server", "core", "shared", "vite.config.ts"]
 }

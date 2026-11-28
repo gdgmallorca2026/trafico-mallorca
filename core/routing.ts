@@ -1,13 +1,12 @@
-import net from 'node:net';
+// Runtime-agnostic: used by the Node server and by the static (GitHub Pages) build.
 import type { Place, RouteAlternative } from '../shared/types';
-import { googleEnabled, googleRoutes } from './google';
+import { googleRoutes } from './google';
 import { applyTraffic, haversineKm, levelOf, type LocalTime } from './traffic';
 
-// Node 20's happy-eyeballs gives each address only 250 ms, which times out on
-// slower networks (fetch fails with ETIMEDOUT while curl works). Be lenient.
-net.setDefaultAutoSelectFamilyAttemptTimeout(2000);
-
-const OSRM_URL = process.env.OSRM_URL ?? 'https://router.project-osrm.org';
+// `process` does not exist in the browser build.
+const OSRM_URL =
+  (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.OSRM_URL ??
+  'https://router.project-osrm.org';
 
 interface RawRoute {
   coords: [number, number][]; // [lon, lat]
@@ -89,13 +88,19 @@ export async function getRawRoutes(o: Place, d: Place): Promise<RawRoute[]> {
 }
 
 /**
- * Google Routes (real traffic) when a server key is configured; otherwise, or
- * if Google fails, OSRM geometry + the local traffic simulator.
+ * Google Routes (real traffic) when an API key is given; otherwise, or if
+ * Google fails, OSRM geometry + the local traffic simulator.
  */
-export async function computeAlternatives(o: Place, d: Place, t: LocalTime, departureUtc: Date | null): Promise<RouteAlternative[]> {
-  if (googleEnabled()) {
+export async function computeAlternatives(
+  o: Place,
+  d: Place,
+  t: LocalTime,
+  departureUtc: Date | null,
+  googleKey?: string,
+): Promise<RouteAlternative[]> {
+  if (googleKey) {
     try {
-      return rankRoutes(await googleRoutes(o, d, departureUtc));
+      return rankRoutes(await googleRoutes(o, d, departureUtc, googleKey));
     } catch (err) {
       console.warn('[routing] Google Routes failed, using simulator:', (err as Error).message);
     }

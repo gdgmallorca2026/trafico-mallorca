@@ -17,6 +17,7 @@ ENV NODE_ENV=production PORT=3001 DB_PATH=/data/app.db
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
+COPY --from=build /app/core ./core
 COPY --from=build /app/shared ./shared
 COPY --from=build /app/package.json ./
 VOLUME /data

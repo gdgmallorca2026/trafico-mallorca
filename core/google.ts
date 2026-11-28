@@ -32,10 +32,6 @@ interface GoogleRoute {
   };
 }
 
-export function googleEnabled(): boolean {
-  return !!process.env.GOOGLE_SERVER_KEY;
-}
-
 const seconds = (s?: string) => (s ? Math.round(parseFloat(s)) : 0);
 
 /** Google's encoded polyline algorithm → [lat, lon][]. */
@@ -88,7 +84,7 @@ function buildSegments(points: [number, number][], intervals: NonNullable<Google
   return { segments, speedCongestion: totalKm ? weighted / totalKm : 0 };
 }
 
-export async function googleRoutes(o: Place, d: Place, departureUtc: Date | null): Promise<RouteAlternative[]> {
+export async function googleRoutes(o: Place, d: Place, departureUtc: Date | null, apiKey: string): Promise<RouteAlternative[]> {
   const body = {
     origin: { location: { latLng: { latitude: o.lat, longitude: o.lon } } },
     destination: { location: { latLng: { latitude: d.lat, longitude: d.lon } } },
@@ -105,7 +101,7 @@ export async function googleRoutes(o: Place, d: Place, departureUtc: Date | null
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-Goog-Api-Key': process.env.GOOGLE_SERVER_KEY!,
+      'X-Goog-Api-Key': apiKey,
       'X-Goog-FieldMask': FIELD_MASK,
     },
     body: JSON.stringify(body),
