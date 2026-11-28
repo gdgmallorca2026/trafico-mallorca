@@ -4,6 +4,11 @@
 
 Calcula la ruta óptima entre dos puntos de Mallorca según el **tráfico en tiempo real** (Google Routes API) y guarda cada consulta para analizarla después.
 
+| Versión | URL | Qué incluye |
+|---|---|---|
+| **Producción** | **https://rutamallorca.nicorueda.dev** | App completa con backend: tráfico real de Google e historial compartido en SQLite |
+| Demo estática | https://gdgmallorca2026.github.io/trafico-mallorca/ | Sin backend: ruta calculada en el navegador e historial guardado en cada navegador |
+
 ## Arranque rápido
 
 ```bash
